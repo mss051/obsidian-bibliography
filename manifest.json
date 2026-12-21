@@ -1,10 +1,10 @@
 {
 	"id": "bibliography",
 	"name": "Bibliography",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.8.0",
 	"description": "Cite PDFs, Word files and web pages from a local library in any CSL style, with footnotes, bibliographies, smart paste and copy to Word.",
 	"author": "Massimo Sabba",
 	"authorUrl": "https://github.com/mss051",
-	"isDesktopOnly": false
+	"isDesktopOnly": true
 }

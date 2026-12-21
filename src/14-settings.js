@@ -105,8 +105,6 @@ addStrings({
     "settings.exclude.desc": "They do not become libraries and are not read. One per line.",
     "settings.autoAdd.name": "Add new sources automatically",
     "settings.autoAdd.desc": "A file put in a source folder joins that folder's library, or “{inbox}”.",
-    "settings.mobile.name": "Read the documents on mobile too",
-    "settings.mobile.desc": "Needed to recognize passages copied from PDFs opened outside Obsidian; on a phone it uses battery.",
     "settings.indexed.name": "Indexed documents",
     "settings.indexed.progress": "In progress: {done}/{total}",
     "settings.indexed.count.one": "{n} document in the index of this device.",
@@ -188,8 +186,6 @@ addStrings({
     "settings.exclude.desc": "Non diventano librerie e non vengono lette. Una per riga.",
     "settings.autoAdd.name": "Aggiungi da sole le fonti nuove",
     "settings.autoAdd.desc": "Un file messo in una cartella delle fonti entra nella libreria di quella cartella, o in «{inbox}».",
-    "settings.mobile.name": "Leggi i documenti anche sul telefono",
-    "settings.mobile.desc": "Serve a riconoscere i passi copiati da PDF aperti fuori da Obsidian; sul telefono consuma batteria.",
     "settings.indexed.name": "Documenti letti",
     "settings.indexed.progress": "In corso: {done}/{total}",
     "settings.indexed.count.one": "{n} documento nell'indice di questo dispositivo.",
@@ -271,8 +267,6 @@ addStrings({
     "settings.exclude.desc": "No se convierten en bibliotecas ni se leen. Una por línea.",
     "settings.autoAdd.name": "Añadir las fuentes nuevas automáticamente",
     "settings.autoAdd.desc": "Un archivo colocado en una carpeta de fuentes entra en la biblioteca de esa carpeta, o en «{inbox}».",
-    "settings.mobile.name": "Leer los documentos también en el móvil",
-    "settings.mobile.desc": "Sirve para reconocer pasajes copiados de PDF abiertos fuera de Obsidian; en el móvil gasta batería.",
     "settings.indexed.name": "Documentos leídos",
     "settings.indexed.progress": "En curso: {done}/{total}",
     "settings.indexed.count.one": "{n} documento en el índice de este dispositivo.",
@@ -354,8 +348,6 @@ addStrings({
     "settings.exclude.desc": "Ils ne deviennent pas des bibliothèques et ne sont pas lus. Un par ligne.",
     "settings.autoAdd.name": "Ajouter automatiquement les nouvelles sources",
     "settings.autoAdd.desc": "Un fichier placé dans un dossier de sources rejoint la bibliothèque de ce dossier, ou « {inbox} ».",
-    "settings.mobile.name": "Lire les documents aussi sur mobile",
-    "settings.mobile.desc": "Sert à reconnaître les passages copiés de PDF ouverts hors d'Obsidian ; sur un téléphone, cela consomme de la batterie.",
     "settings.indexed.name": "Documents lus",
     "settings.indexed.progress": "En cours : {done}/{total}",
     "settings.indexed.count.one": "{n} document dans l'index de cet appareil.",
@@ -437,8 +429,6 @@ addStrings({
     "settings.exclude.desc": "Sie werden weder zu Bibliotheken noch gelesen. Einer pro Zeile.",
     "settings.autoAdd.name": "Neue Quellen automatisch hinzufügen",
     "settings.autoAdd.desc": "Eine Datei in einem Quellordner kommt in die Bibliothek dieses Ordners oder in „{inbox}“.",
-    "settings.mobile.name": "Dokumente auch auf dem Smartphone lesen",
-    "settings.mobile.desc": "Nötig, um Passagen aus PDFs zu erkennen, die außerhalb von Obsidian geöffnet sind; auf dem Smartphone kostet das Akku.",
     "settings.indexed.name": "Gelesene Dokumente",
     "settings.indexed.progress": "Läuft: {done}/{total}",
     "settings.indexed.count.one": "{n} Dokument im Index dieses Geräts.",
@@ -655,8 +645,6 @@ class BibliographySettingTab extends PluginSettingTab {
     const inbox = p.archive.libraries.find((l) => l.inbox);
     new Setting(c).setName(t("settings.autoAdd.name")).setDesc(t("settings.autoAdd.desc", { inbox: inbox ? inbox.name : t("library.inbox") }))
       .addToggle((tg) => tg.setValue(s.autoAddNewFiles).onChange(async (v) => { s.autoAddNewFiles = v; await save(); }));
-    new Setting(c).setName(t("settings.mobile.name")).setDesc(t("settings.mobile.desc"))
-      .addToggle((tg) => tg.setValue(s.indexOnMobile).onChange(async (v) => { s.indexOnMobile = v; await save(); }));
     const st = p.index.status;
     new Setting(c).setName(t("settings.indexed.name"))
       .setDesc(st.current ? t("settings.indexed.progress", { done: st.done, total: st.total }) : tn("settings.indexed.count", p.index.docs.size))

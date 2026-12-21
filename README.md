@@ -99,11 +99,18 @@ The plugin works offline. It connects to the internet only for what you ask it t
 
 No account, no telemetry, no analytics. Nothing about your notes or your library is sent anywhere.
 
-## Mobile
+## Files outside the vault
 
-The plugin runs on Obsidian mobile: citations, styles, libraries, the footnotes box and "Cite this" work. Reading documents to
-recognize passages copied outside Obsidian is off on mobile by default (it costs battery; you can turn it on), and the page
-address of copied web text is available only on Windows.
+The plugin reads a file outside the vault only when you pick it yourself: a Word document from your computer, to build the
+bibliography of the citations it contains (*Copy the bibliography of the citations in a Word file…*). It never writes
+outside the vault.
+
+## Desktop only
+
+The plugin runs on Obsidian for Windows, macOS and Linux, not on phones and tablets. Two features need Electron, the desktop
+layer of Obsidian, which the plugin directory allows only in desktop plugins: reading the address of the page that copied
+web text comes from (Windows only), and putting real footnotes and citation fields on the clipboard for Word. Notes stay
+readable on a phone, because the footnotes and bibliography box is written into the file.
 
 ## Translations
 
