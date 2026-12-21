@@ -514,9 +514,14 @@ class Archive extends Events {
   // ── loading, saving, merging ──
   async load() {
     const ad = this.app.vault.adapter;
+    // Nothing is written while the archive is being read: an empty or half-read archive must never reach the file.
+    // (Callers that change the path or reload write what is pending first.)
+    this.saveSoon.cancel();
+    this.loaded = false;
     this.items.clear();
     this.libraries = [];
     this.deleted = {};
+    this.lastText = null;
     if (await ad.exists(this.path)) {
       const text = await ad.read(this.path);
       let data;
@@ -529,8 +534,9 @@ class Archive extends Events {
       this.lastText = text;
       this.markSynced();
     }
-    await this.mergeConflictFiles();
+    const merged = await this.mergeConflictFiles();
     this.loaded = true;
+    if (merged) await this.save();
     this.changed(null);
   }
 
@@ -569,6 +575,8 @@ class Archive extends Events {
   async onExternalChange() {
     const ad = this.app.vault.adapter;
     if (!(await ad.exists(this.path))) return;
+    // the archive could not be read at startup (half-written, a typo): read it again now that it changed
+    if (!this.loaded) { await this.load(); return; }
     const text = await ad.read(this.path);
     if (text === this.lastText) return;
     let data;
@@ -617,17 +625,20 @@ class Archive extends Events {
 
   // Conflict copies that sync tools leave next to the archive (Syncthing "name.sync-conflict-….json", Dropbox and
   // Nextcloud "name (… conflicted copy …).json"): merged into the archive, then moved to the trash.
-  async mergeConflictFiles() {
-    const dir = dirName(this.path);
+  // Merges them into the archive in memory and returns how many there were: the caller saves.
+  isConflictCopy(path) {
+    if (dirName(path) !== dirName(this.path)) return false;
     const base = baseName(this.path);
     const ext = fileExt(this.path) ? "." + fileExt(this.path) : "";
+    const name = path.split("/").pop();
+    return name !== base + ext && name.startsWith(base) && name.endsWith(ext) && /conflict/i.test(name.slice(base.length));
+  }
+  async mergeConflictFiles() {
+    const dir = dirName(this.path);
     let listing;
-    try { listing = await this.app.vault.adapter.list(dir || "/"); } catch (e) { return; }
-    const conflicts = listing.files.filter((f) => {
-      const name = f.split("/").pop();
-      return name !== base + ext && name.startsWith(base) && name.endsWith(ext) && /conflict/i.test(name.slice(base.length));
-    });
-    if (!conflicts.length) return;
+    try { listing = await this.app.vault.adapter.list(dir || "/"); } catch (e) { return 0; }
+    const conflicts = listing.files.filter((f) => this.isConflictCopy(f));
+    if (!conflicts.length) return 0;
     for (const f of conflicts) {
       try {
         const data = JSON.parse(await this.app.vault.adapter.read(f));
@@ -639,8 +650,17 @@ class Archive extends Events {
         logError("conflict copy not merged", f, e);
       }
     }
-    await this.save();
     notify(tn("archive.conflictsMerged", conflicts.length));
+    return conflicts.length;
+  }
+
+  // A sync tool left a conflict copy while Obsidian is open: merge it now, so that nothing seems lost until the next start.
+  async mergeConflictsNow() {
+    if (!this.loaded) return;
+    const before = JSON.stringify(this.toData());
+    if (!(await this.mergeConflictFiles())) return;
+    await this.save();
+    if (JSON.stringify(this.toData()) !== before) this.changed(null);
   }
 
   changed(keys) {

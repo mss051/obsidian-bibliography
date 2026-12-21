@@ -502,22 +502,26 @@ function citationPostProcessor(plugin) {
     });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
-    let ci = 0;
-    for (let node of nodes) {
-      while (ci < clusters.length && node) {
-        const { c, rc, res: r } = clusters[ci];
-        const idx = node.nodeValue.indexOf(c.raw);
-        if (idx < 0) break;
-        const rest = node.splitText(idx);
-        const after = rest.splitText(c.raw.length);
-        const data = plugin.citationData(c, rc, r);
-        const span = plugin.renderCitationEl(data);
-        span.dataset.citId = plugin.storeRendered(c.items, rc);
-        if (rc && rc.parts.length && rc.parts.every((p) => p.kind === "note") && node.nodeValue.endsWith(" ")) node.nodeValue = node.nodeValue.slice(0, -1);
-        rest.replaceWith(span);
-        node = after;
-        ci++;
+    // Each citation is looked for from where the previous one was found. One whose text is not in a single text node
+    // (emphasis or a line break inside it) stays as written, and the ones after it are still rendered.
+    let ni = 0;
+    for (const { c, rc, res: r } of clusters) {
+      let at = -1, idx = -1;
+      for (let j = ni; j < nodes.length; j++) {
+        idx = nodes[j].nodeValue.indexOf(c.raw);
+        if (idx >= 0) { at = j; break; }
       }
+      if (at < 0) continue;
+      const node = nodes[at];
+      const rest = node.splitText(idx);
+      const after = rest.splitText(c.raw.length);
+      const data = plugin.citationData(c, rc, r);
+      const span = plugin.renderCitationEl(data);
+      span.dataset.citId = plugin.storeRendered(c.items, rc);
+      if (rc && rc.parts.length && rc.parts.every((p) => p.kind === "note") && node.nodeValue.endsWith(" ")) node.nodeValue = node.nodeValue.slice(0, -1);
+      rest.replaceWith(span);
+      nodes[at] = after;
+      ni = at;
     }
   };
 }

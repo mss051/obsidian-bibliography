@@ -614,13 +614,18 @@ class BibliographySettingTab extends PluginSettingTab {
       .addText((tx) => {
         tx.setPlaceholder(DEFAULT_SETTINGS.archivePath).setValue(s.archivePath);
         tx.inputEl.addEventListener("change", async () => {
-          s.archivePath = normalizePath(tx.getValue().trim() || DEFAULT_SETTINGS.archivePath);
+          const path = normalizePath(tx.getValue().trim() || DEFAULT_SETTINGS.archivePath);
+          if (path === p.archive.path) return;
+          // the last changes go to the old file before the new one is read
+          if (p.archive.loaded) await p.archive.save();
+          s.archivePath = path;
           await save();
-          await p.archive.load();
+          try { await p.archive.load(); } catch (e) { logError("archive", e); }
         });
       })
       .addButton((b) => b.setButtonText(t("settings.archive.reload")).onClick(async () => {
-        await p.archive.load();
+        if (p.archive.loaded) await p.archive.save();
+        try { await p.archive.load(); } catch (e) { logError("archive", e); return; }
         notify(t("settings.archive.reloaded"));
       }));
     let foldersArea = null;

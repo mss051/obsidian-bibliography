@@ -535,6 +535,12 @@ class BibliographyPlugin extends Plugin {
   onunload() {
     // Obsidian can unload the plugin before onload has finished: only clean up what exists.
     this.isUnloaded = true;
+    // what was changed in the last moments is written now, and no timer writes to the notes after this point
+    if (this.archive && this.archive.loaded) this.archive.saveSoon.flush();
+    clearTimeout(this.archiveTimer);
+    clearTimeout(this.conflictTimer);
+    clearTimeout(this.indexTimer);
+    for (const tm of (this.usageTimers || new Map()).values()) clearTimeout(tm);
     if (this.index) this.index.close();
     for (const el of this.actionEls || []) el.remove();
     if (this.refreshSoon) this.refreshSoon.cancel();
@@ -547,8 +553,14 @@ class BibliographyPlugin extends Plugin {
     this.templateFolders = await this.readTemplateFolders();
     try {
       await this.styles.init();
-      if (!this.styles.info(this.settings.style)) this.settings.style = DEFAULT_SETTINGS.style;
-      if (!this.styles.info(this.settings.noteStyle)) this.settings.noteStyle = DEFAULT_SETTINGS.noteStyle;
+      // A style that cannot be found (its file not synced yet, unreadable) is replaced only for now:
+      // the choice saved in the settings stays, and is used again at the next start.
+      this.styleFallback = {};
+      for (const k of ["style", "noteStyle"]) {
+        if (this.styles.info(this.settings[k])) continue;
+        this.styleFallback[k] = { saved: this.settings[k], shown: DEFAULT_SETTINGS[k] };
+        this.settings[k] = DEFAULT_SETTINGS[k];
+      }
       await this.engine.prepare();
     } catch (e) {
       logError("styles", e);
@@ -605,6 +617,19 @@ class BibliographyPlugin extends Plugin {
     this.archive.localizeInbox();
     this.events.trigger("language");
     await this.applyFormatChange();
+  }
+  // The settings are saved without the stand-in styles of onLayoutReady, unless the user chose another style since.
+  async saveData(data) {
+    const fb = this.styleFallback;
+    if (data === this.settings && fb && Object.keys(fb).length) {
+      const out = { ...data };
+      for (const [k, f] of Object.entries(fb)) {
+        if (data[k] === f.shown) out[k] = f.saved;
+        else delete fb[k];
+      }
+      return super.saveData(out);
+    }
+    return super.saveData(data);
   }
   async saveSettings(opts = {}) {
     await this.saveData(this.settings);
@@ -1411,7 +1436,8 @@ class BibliographyPlugin extends Plugin {
     return L.join("\n");
   }
   blockChange(text) {
-    if (!this.engine.isReady()) return null;
+    // without the archive every citation would look missing: the block is left as it is
+    if (this.isUnloaded || !this.archive.loaded || !this.engine.isReady()) return null;
     const blk = blockRange(text);
     const doc = text.includes("@") ? this.processText(text) : { clusters: [], res: null };
     if (!doc) return null;
@@ -1584,10 +1610,15 @@ class BibliographyPlugin extends Plugin {
     if (f instanceof TFile && INDEX_EXTS.includes(f.extension)) this.indexSoon();
   }
   onCreate(f) {
+    if (f instanceof TFile && this.archive.isConflictCopy(f.path)) {
+      clearTimeout(this.conflictTimer);
+      this.conflictTimer = setTimeout(() => { if (!this.isUnloaded) this.archive.mergeConflictsNow().catch((e) => logError("archive", e)); }, 1000);
+      return;
+    }
     if (!(f instanceof TFile) || !this.settings.autoAddNewFiles || !Platform.isDesktopApp) return;
     if (f.extension === "md" || !SOURCE_EXTS.includes(f.extension) || !this.isSourceFile(f.path)) return;
     setTimeout(async () => {
-      if (!(this.app.vault.getAbstractFileByPath(f.path) instanceof TFile) || this.itemForPath(f.path)) return;
+      if (this.isUnloaded || !(this.app.vault.getAbstractFileByPath(f.path) instanceof TFile) || this.itemForPath(f.path)) return;
       const it = await this.addFileSource(f.path, { quiet: true });
       if (it) {
         const lib = this.archive.libsOf(it.id)[0];

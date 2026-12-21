@@ -105,24 +105,48 @@ function parseClusterInner(inner) {
   return items.length ? items : null;
 }
 
-// The "notes and bibliography" block that the plugin writes at the bottom of a note.
-function blockRange(text) {
-  const a = text.indexOf(BLOCK_START);
-  if (a < 0) return null;
-  const from = text.lastIndexOf("\n", a) + 1;
-  const e = text.indexOf(BLOCK_END, a);
-  if (e >= 0) {
-    let to = e + BLOCK_END.length;
-    return { from, to };
+// Fenced code blocks (``` or ~~~): [from, to] ranges.
+function fenceRanges(text) {
+  const R = [];
+  let offset = 0, fenceStart = -1, fenceMark = "";
+  for (const line of text.split("\n")) {
+    const f = /^[ \t]{0,3}(`{3,}|~{3,})/.exec(line);
+    if (fenceStart < 0) {
+      if (f) { fenceStart = offset; fenceMark = f[1]; }
+    } else if (f && f[1][0] === fenceMark[0] && f[1].length >= fenceMark.length && /^[ \t]{0,3}[`~]+[ \t]*$/.test(line)) {
+      R.push([fenceStart, offset + line.length]);
+      fenceStart = -1;
+    }
+    offset += line.length + 1;
   }
-  // end marker deleted: the block ends with the lines of the callout
+  if (fenceStart >= 0) R.push([fenceStart, text.length]);
+  return R;
+}
+
+// The "notes and bibliography" block that the plugin writes at the bottom of a note.
+// Its start marker opens a line and is not inside a code block (a note may show the markers as an example).
+function blockRange(text) {
+  let a = text.indexOf(BLOCK_START);
+  if (a < 0) return null;
+  let fences = null;
+  for (; a >= 0; a = text.indexOf(BLOCK_START, a + 1)) {
+    if (a > 0 && text[a - 1] !== "\n") continue;
+    if (!fences) fences = fenceRanges(text);
+    if (!fences.some(([x, y]) => a >= x && a < y)) break;
+  }
+  if (a < 0) return null;
+  const from = a;
+  const e = text.indexOf(BLOCK_END, a);
+  if (e >= 0) return { from, to: e + BLOCK_END.length };
+  // end marker deleted: the block is the callout right under the start marker, up to its last "> " line;
+  // a blank line ends it, so that what the user wrote further down is never taken
   let to = text.indexOf("\n", a);
   if (to < 0) return { from, to: text.length };
   let pos = to + 1;
   while (pos < text.length) {
     const nl = text.indexOf("\n", pos);
     const line = text.slice(pos, nl < 0 ? text.length : nl);
-    if (!/^\s*(>.*)?$/.test(line)) break;
+    if (!/^\s*>/.test(line)) break;
     to = nl < 0 ? text.length : nl;
     if (nl < 0) break;
     pos = nl + 1;
@@ -135,19 +159,7 @@ function excludedRanges(text) {
   const R = [];
   const fm = /^---\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.exec(text);
   if (fm) R.push([0, fm[0].length]);
-  let offset = 0, fenceStart = -1, fenceMark = "";
-  const lines = text.split("\n");
-  for (const line of lines) {
-    const f = /^[ \t]{0,3}(`{3,}|~{3,})/.exec(line);
-    if (fenceStart < 0) {
-      if (f) { fenceStart = offset; fenceMark = f[1]; }
-    } else if (f && f[1][0] === fenceMark[0] && f[1].length >= fenceMark.length && /^[ \t]{0,3}[`~]+[ \t]*$/.test(line)) {
-      R.push([fenceStart, offset + line.length]);
-      fenceStart = -1;
-    }
-    offset += line.length + 1;
-  }
-  if (fenceStart >= 0) R.push([fenceStart, text.length]);
+  for (const r of fenceRanges(text)) R.push(r);
   const blk = blockRange(text);
   if (blk) R.push([blk.from, blk.to]);
   const inR = (i) => { for (const [a, b] of R) if (i >= a && i < b) return true; return false; };
