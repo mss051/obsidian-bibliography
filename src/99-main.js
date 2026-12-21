@@ -490,6 +490,7 @@ class BibliographyPlugin extends Plugin {
     this.ready = false;
     this.recent = loadLocal(this.app, lsKey("recent"), []);
     await this.loadSettings();
+    if (this.isUnloaded) return; // disabled while the settings were loading
 
     this.archive = new Archive(this);
     this.styles = new StyleManager(this);
@@ -528,14 +529,16 @@ class BibliographyPlugin extends Plugin {
       if (this.ready) this.notesSoon();
     }));
 
-    this.app.workspace.onLayoutReady(() => this.onLayoutReady().catch((e) => logError("startup", e)));
+    this.app.workspace.onLayoutReady(() => { if (!this.isUnloaded) this.onLayoutReady().catch((e) => logError("startup", e)); });
   }
 
   onunload() {
-    this.index.close();
-    for (const el of this.actionEls) el.remove();
-    this.refreshSoon.cancel();
-    this.notesSoon.cancel();
+    // Obsidian can unload the plugin before onload has finished: only clean up what exists.
+    this.isUnloaded = true;
+    if (this.index) this.index.close();
+    for (const el of this.actionEls || []) el.remove();
+    if (this.refreshSoon) this.refreshSoon.cancel();
+    if (this.notesSoon) this.notesSoon.cancel();
   }
 
   async onLayoutReady() {
