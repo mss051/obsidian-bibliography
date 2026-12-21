@@ -4,11 +4,15 @@
 const OWN_COPY_TOKEN = "bibliography:md";
 const OWN_COPY_MARK = `<!--${OWN_COPY_TOKEN}-->`;
 
-// Word field "ADDIN OBSIDIANBIB v1 <base64 JSON>" around each citation: it lets the plugin read the citations back from
-// the Word file (scanDocxCitations in 07-docx.js).
+// Word field "ADDIN OBSIDIANBIB v2 <JSON, percent-encoded>" around each citation: it lets the plugin read the citations
+// back from the Word file (scanDocxCitations in 07-docx.js). Every character but letters, digits and "%._" is encoded,
+// so the field code holds nothing that HTML, the conditional comments around it or Word could take for markup (not even
+// the "--" of a comment). Versions up to 1.0.3 wrote "v1" fields in base64.
+const wordFieldCode = (obj) =>
+  encodeURIComponent(JSON.stringify(obj)).replace(/[!'()*~-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
-const wordFieldHtml = (b64, inner) =>
-  `<!--[if supportFields]><span style='mso-element:field-begin'></span> ADDIN ${WORD_FIELD} v1 ${b64} <span style='mso-element:field-separator'></span><![endif]-->${inner}<!--[if supportFields]><span style='mso-element:field-end'></span><![endif]-->`;
+const wordFieldHtml = (code, inner) =>
+  `<!--[if supportFields]><span style='mso-element:field-begin'></span> ADDIN ${WORD_FIELD} v2 ${code} <span style='mso-element:field-separator'></span><![endif]-->${inner}<!--[if supportFields]><span style='mso-element:field-end'></span><![endif]-->`;
 const wordFnMark = (n) => `<span class=MsoFootnoteReference><span style='mso-special-character:footnote'><![if !supportFootnotes]><sup>${n}</sup><![endif]></span></span>`;
 const wordFnRef = (n) => `<a style='mso-footnote-id:ftn${n}' href="#_ftn${n}" name="_ftnref${n}" title="">${wordFnMark(n)}</a>`;
 const wordFnBody = (n, inner) =>
@@ -171,19 +175,19 @@ class WordExport {
       c.push(o);
       d[it.key] = a.cslItem(it.key);
     }
-    return base64FromUtf8(JSON.stringify({ v: 1, c, d }));
+    return wordFieldCode({ v: 2, c, d });
   }
 
   // Word HTML for the parts of a citation already processed by CiteEngine.
   citeHtml(items, rc, fnBodies, counter) {
     if (!rc || !rc.parts.length) return null;
-    const b64 = this.payload(items);
+    const code = this.payload(items);
     let html = "";
     for (const p of rc.parts) {
-      if (p.kind === "text") html += (html ? " " : "") + wordFieldHtml(b64, p.html);
+      if (p.kind === "text") html += (html ? " " : "") + wordFieldHtml(code, p.html);
       else {
         const n = ++counter.n;
-        fnBodies.push(wordFnBody(n, wordFieldHtml(b64, p.html)));
+        fnBodies.push(wordFnBody(n, wordFieldHtml(code, p.html)));
         html += wordFnRef(n);
       }
     }

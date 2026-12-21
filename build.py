@@ -2,7 +2,8 @@
 """Builds main.js, the only script Obsidian installs for a plugin.
 
 main.js = citeproc-js + the bundled CSL styles and locales + every file of src/ in alphabetical order.
-No dependencies: Python 3.8 or later is enough.
+No dependencies: Python 3.8 or later is enough. build.js (`npm run build`) makes the same file byte for byte, so that
+the plugin directory can rebuild main.js from source with Node.js; keep the two scripts in step.
 
     python build.py                      build main.js
     python build.py --check              also check the translations: every key used in src/ must exist in
@@ -41,7 +42,7 @@ def main():
 
     out = [
         f"/*\n * {manifest['name']} {manifest['version']} for Obsidian — {manifest.get('authorUrl') or manifest['author']}\n"
-        " * GENERATED FILE: edit the files in src/ and run `python build.py`.\n"
+        " * GENERATED FILE: edit the files in src/ and run `npm run build` (or `python build.py`).\n"
         " * License: AGPL-3.0-or-later. Bundles citeproc-js (CPAL-1.0 / AGPL-3.0, Frank Bennett) and CSL styles\n"
         " * and locales from the Citation Style Language project (CC BY-SA 3.0). See THIRD_PARTY_NOTICES.md.\n */\n",
         # citeproc-js runs outside strict mode, as its authors intend

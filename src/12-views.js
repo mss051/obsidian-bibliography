@@ -440,19 +440,17 @@ addStrings({
 
 const KIND_ICONS = { pdf: "file-text", docx: "file-type", note: "sticky-note", file: "file", web: "globe", none: "book-open" };
 
-// Small values kept on this device only (open/closed libraries, scroll positions…).
+// Small values kept on this device only (open/closed libraries, scroll positions…), in Obsidian's storage for the vault.
 function loadLocal(app, key, def) {
   try {
-    const v = app.loadLocalStorage ? app.loadLocalStorage(key) : window.localStorage.getItem(key);
+    const v = app.loadLocalStorage(key);
     if (v == null) return def;
     return typeof v === "string" ? JSON.parse(v) : v;
   } catch (e) { return def; }
 }
 function saveLocal(app, key, value) {
-  try {
-    if (app.saveLocalStorage) app.saveLocalStorage(key, JSON.stringify(value));
-    else window.localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) { /* storage not available: nothing to keep */ }
+  try { app.saveLocalStorage(key, JSON.stringify(value)); }
+  catch (e) { /* storage not available: nothing to keep */ }
 }
 
 function iconButton(parent, icon, tip, onClick) {

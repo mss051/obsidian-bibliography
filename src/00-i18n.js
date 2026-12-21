@@ -24,12 +24,10 @@ function addStrings(dict) {
   for (const [lang, entries] of Object.entries(dict)) Object.assign(STRINGS[lang] || (STRINGS[lang] = {}), entries);
 }
 
-// The language of Obsidian's own interface (getLanguage() exists since Obsidian 1.8.7; before, the <html lang> attribute).
+// The language of Obsidian's own interface (getLanguage() exists since Obsidian 1.8.7, the plugin's minimum version).
 function obsidianLanguage() {
-  try { if (typeof obsidian.getLanguage === "function") return String(obsidian.getLanguage() || "en").toLowerCase(); }
-  catch (e) { /* older Obsidian */ }
-  try { return String(document.documentElement.lang || window.localStorage.getItem("language") || "en").toLowerCase(); }
-  catch (e) { return "en"; }
+  try { return String(obsidian.getLanguage() || document.documentElement.lang || "en").toLowerCase(); }
+  catch (e) { return String(document.documentElement.lang || "en").toLowerCase(); }
 }
 
 function resolveLanguage(pref) {

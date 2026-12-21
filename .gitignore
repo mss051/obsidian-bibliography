@@ -3,5 +3,6 @@
 # Created by Obsidian when the repo is used as a plugin folder during development
 /data.json
 /styles/
-# Python
+# Python and Node.js
 __pycache__/
+node_modules/

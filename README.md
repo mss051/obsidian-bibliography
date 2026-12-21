@@ -99,11 +99,20 @@ The plugin works offline. It connects to the internet only for what you ask it t
 
 No account, no telemetry, no analytics. Nothing about your notes or your library is sent anywhere.
 
-## Files outside the vault
+## Files and clipboard
 
-The plugin reads a file outside the vault only when you pick it yourself: a Word document from your computer, to build the
-bibliography of the citations it contains (*Copy the bibliography of the citations in a Word file…*). It never writes
-outside the vault.
+What the plugin reads and writes, and why (the automated review of the plugin directory lists these accesses too):
+
+- **Notes.** It goes through the notes of the vault to know which sources each note cites: the *In this note* section, the
+  notes that cite a source, renaming a citation key everywhere. It writes to a note when you cite, paste or rename a key,
+  and to keep the footnotes and bibliography box at the end of the note up to date.
+- **Source folders.** It lists the PDF and Word files of the folders you turn into libraries and reads their metadata and
+  text. The text goes into an index kept on this computer, used to find where a passage you paste comes from.
+- **Files outside the vault.** Only a Word document you pick yourself, to build the bibliography of the citations it
+  contains (*Copy the bibliography of the citations in a Word file…*). It never writes outside the vault.
+- **Clipboard.** Read when you paste into a note (to recognize a passage copied from a source and, on Windows, the address
+  of the web page it comes from) and when you use *Paste without citation*. Written when you copy with the plugin: a
+  citation, a bibliography, a note for Word. Never read in the background.
 
 ## Desktop only
 
@@ -119,9 +128,21 @@ strings in an `addStrings({ en, it, es, fr, de })` block; corrections and new la
 
 ## Building
 
-No Node.js needed: `python build.py` joins citeproc-js, the bundled styles and locales and the files of `src/` into `main.js`.
-`python build.py --check` also checks that every string exists in every language. Pushing a tag equal to the version in
-`manifest.json` builds and publishes a release (see `.github/workflows/release.yml`).
+`main.js` is generated: it joins citeproc-js, the bundled styles and locales and the files of `src/`. There are no
+dependencies to install, and two equivalent ways to build it:
+
+- `npm run build` (Node.js 16 or later), the build the plugin directory repeats to check each release;
+- `python build.py` (Python 3.8 or later); `python build.py --check` also checks that every string exists in every language.
+
+Both give the same file, byte for byte. Pushing a tag equal to the version in `manifest.json` builds and publishes a release
+(see `.github/workflows/release.yml`). The release files carry a signed attestation of the commit and workflow that built
+them:
+
+```
+gh attestation verify main.js --repo mss051/obsidian-bibliography
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the plugin.
 
 ## License
 

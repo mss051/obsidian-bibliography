@@ -93,6 +93,7 @@ addStrings({
     "modal.wordFromVault": "A Word file from the vault…",
     "modal.wordFromComputer": "A Word file from the computer…",
     "modal.wordNoCitations": "No citations pasted by the plugin were found in “{name}”.",
+    "modal.wordOlderFields": "The citations in “{name}” were copied to Word with Bibliography 1.0.3 or earlier, and can no longer be read back. Copy the text from Obsidian to Word again.",
     "modal.wordRestored.one": "{n} source restored from the Word file into the “{library}” library.",
     "modal.wordRestored.other": "{n} sources restored from the Word file into the “{library}” library.",
     "modal.wordReadError": "Cannot read the Word file: {error}",
@@ -209,6 +210,7 @@ addStrings({
     "modal.wordFromVault": "Un file Word del vault…",
     "modal.wordFromComputer": "Un file Word dal computer…",
     "modal.wordNoCitations": "Nel file «{name}» non ho trovato citazioni incollate dal plugin.",
+    "modal.wordOlderFields": "Le citazioni di «{name}» sono state copiate in Word con Bibliography 1.0.3 o precedente e non si possono più rileggere. Copia di nuovo il testo da Obsidian a Word.",
     "modal.wordRestored.one": "{n} fonte ripristinata dal file Word nella libreria «{library}».",
     "modal.wordRestored.other": "{n} fonti ripristinate dal file Word nella libreria «{library}».",
     "modal.wordReadError": "Non riesco a leggere il file Word: {error}",
@@ -325,6 +327,7 @@ addStrings({
     "modal.wordFromVault": "Un archivo de Word de la bóveda…",
     "modal.wordFromComputer": "Un archivo de Word del ordenador…",
     "modal.wordNoCitations": "No se han encontrado citas pegadas por el complemento en «{name}».",
+    "modal.wordOlderFields": "Las citas de «{name}» se copiaron a Word con Bibliography 1.0.3 o anterior y ya no se pueden leer. Vuelve a copiar el texto de Obsidian a Word.",
     "modal.wordRestored.one": "{n} fuente restaurada desde el archivo de Word en la biblioteca «{library}».",
     "modal.wordRestored.other": "{n} fuentes restauradas desde el archivo de Word en la biblioteca «{library}».",
     "modal.wordReadError": "No se puede leer el archivo de Word: {error}",
@@ -441,6 +444,7 @@ addStrings({
     "modal.wordFromVault": "Un fichier Word du coffre…",
     "modal.wordFromComputer": "Un fichier Word de l'ordinateur…",
     "modal.wordNoCitations": "Aucune citation collée par le module n'a été trouvée dans «\u00a0{name}\u00a0».",
+    "modal.wordOlderFields": "Les citations de «\u00a0{name}\u00a0» ont été copiées dans Word avec Bibliography 1.0.3 ou antérieur et ne peuvent plus être relues. Copiez à nouveau le texte d'Obsidian vers Word.",
     "modal.wordRestored.one": "{n} source restaurée depuis le fichier Word dans la bibliothèque «\u00a0{library}\u00a0».",
     "modal.wordRestored.other": "{n} sources restaurées depuis le fichier Word dans la bibliothèque «\u00a0{library}\u00a0».",
     "modal.wordReadError": "Impossible de lire le fichier Word\u00a0: {error}",
@@ -557,6 +561,7 @@ addStrings({
     "modal.wordFromVault": "Eine Word-Datei aus dem Tresor…",
     "modal.wordFromComputer": "Eine Word-Datei vom Computer…",
     "modal.wordNoCitations": "In „{name}“ wurden keine vom Plugin eingefügten Zitationen gefunden.",
+    "modal.wordOlderFields": "Die Zitationen in „{name}“ wurden mit Bibliography 1.0.3 oder älter nach Word kopiert und lassen sich nicht mehr auslesen. Kopiere den Text erneut aus Obsidian nach Word.",
     "modal.wordRestored.one": "{n} Quelle aus der Word-Datei in der Bibliothek „{library}“ wiederhergestellt.",
     "modal.wordRestored.other": "{n} Quellen aus der Word-Datei in der Bibliothek „{library}“ wiederhergestellt.",
     "modal.wordReadError": "Die Word-Datei kann nicht gelesen werden: {error}",
@@ -1109,7 +1114,8 @@ class BibliographyModal extends Modal {
     this.modalEl.addClass("cit-bib-modal");
     this.titleEl.setText(t("modal.bibTitle"));
     this.render();
-    if (this.scope0 === "word") this.chooseWord();
+    // Once open() is over: a menu shown while the window is still opening is closed at once.
+    if (this.scope0 === "word") window.setTimeout(() => this.chooseWord(), 0);
   }
   onClose() { this.contentEl.empty(); }
 
@@ -1172,7 +1178,7 @@ class BibliographyModal extends Modal {
     }
     if (!buf) { if (!this.wordKeys) { this.scope0 = "note"; this.render(); } return; }
     try {
-      const payloads = await scanDocxCitations(buf);
+      const { payloads, older } = await scanDocxCitations(buf);
       const keys = new Set();
       let restored = 0;
       for (const pl of payloads) {
@@ -1183,7 +1189,7 @@ class BibliographyModal extends Modal {
       }
       this.wordKeys = Array.from(keys);
       this.scope0 = "word";
-      if (!payloads.length) new Notice(t("modal.wordNoCitations", { name: this.wordName }));
+      if (!payloads.length) new Notice(t(older ? "modal.wordOlderFields" : "modal.wordNoCitations", { name: this.wordName }), older ? 15000 : undefined);
       if (restored) new Notice(tn("modal.wordRestored", restored, { library: p.archive.inbox().name }));
     } catch (e) {
       new Notice(t("modal.wordReadError", { error: e.message }));

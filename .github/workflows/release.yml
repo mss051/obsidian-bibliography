@@ -1,5 +1,5 @@
 # Builds main.js and publishes a release when a tag equal to the version in manifest.json is pushed:
-#   git tag 1.0.1 && git push origin 1.0.1
+#   git tag 1.0.4 && git push origin 1.0.4
 name: Release
 
 on:
@@ -8,7 +8,9 @@ on:
       - "*"
 
 permissions:
-  contents: write
+  contents: write # create the release
+  id-token: write # sign the attestations of the release files
+  attestations: write # store them on GitHub
 
 jobs:
   release:
@@ -17,21 +19,47 @@ jobs:
       # v6.0.3 and later can check out repositories that use SHA-256 object names, like this one
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - name: Check that the tag matches manifest.json and versions.json
+      - name: Check that the tag matches manifest.json, package.json and versions.json
         run: |
-          version=$(python -c "import json; print(json.load(open('manifest.json'))['version'])")
+          version=$(node -p "require('./manifest.json').version")
           if [ "$version" != "$GITHUB_REF_NAME" ]; then
             echo "The tag $GITHUB_REF_NAME does not match the version $version in manifest.json"; exit 1
           fi
-          python -c "import json, sys; sys.exit(0 if '$version' in json.load(open('versions.json')) else 1)" \
+          if [ "$(node -p "require('./package.json').version")" != "$version" ]; then
+            echo "package.json does not have the version $version"; exit 1
+          fi
+          node -e "process.exit('$version' in require('./versions.json') ? 0 : 1)" \
             || { echo "versions.json has no entry for $version"; exit 1; }
 
+      # The release gets the main.js of `npm run build`, the build the plugin directory repeats to check the release.
       - name: Build main.js
-        run: python build.py --check
+        run: |
+          npm ci
+          npm run build
+
+      # build.py checks the translations, and must give the same file as build.js
+      - name: Check the translations and that both build scripts agree
+        run: |
+          python build.py --check --out "$RUNNER_TEMP/main-python.js"
+          cmp main.js "$RUNNER_TEMP/main-python.js"
+
+      # Lets anyone check that the release files were built here, from this commit (`gh attestation verify`)
+      - name: Attest the release files
+        uses: actions/attest-build-provenance@v4
+        continue-on-error: true
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
 
       - name: Publish the release
         env:

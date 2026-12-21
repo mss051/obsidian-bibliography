@@ -292,19 +292,24 @@ function scanFieldCodes(xml) {
   return codes;
 }
 
-// Citations pasted by the plugin into a Word file: the JSON payloads of their fields (document, footnotes, endnotes).
+// Citations pasted by the plugin into a Word file (document, footnotes, endnotes): { payloads, older }, where payloads
+// are the JSON payloads of the fields and older counts the fields written by versions up to 1.0.3, no longer read.
 async function scanDocxCitations(buf) {
   const zip = new ZipReader(buf);
-  const out = [];
+  const payloads = [];
+  let older = 0;
+  const re = new RegExp(`ADDIN\\s+${WORD_FIELD}\\s+(v\\d+)\\s+([A-Za-z0-9%!'()*\\-._~\\s]+)`);
   for (const part of ["word/document.xml", "word/footnotes.xml", "word/endnotes.xml"]) {
     const xml = await zip.text(part);
     if (!xml) continue;
     for (const code of scanFieldCodes(xml)) {
-      const m = new RegExp(`ADDIN\\s+${WORD_FIELD}\\s+v1\\s+([A-Za-z0-9+/=\\s]+)`).exec(code);
+      const m = re.exec(code);
       if (!m) continue;
-      try { out.push(JSON.parse(utf8FromBase64(m[1].replace(/\s+/g, "")))); }
+      if (m[1] === "v1") { older++; continue; }
+      if (m[1] !== "v2") continue; // written by a later version of the plugin
+      try { payloads.push(JSON.parse(decodeURIComponent(m[2].replace(/\s+/g, "")))); }
       catch (e) { console.warn(`${PLUGIN_NAME}: unreadable Word field`, e); }
     }
   }
-  return out;
+  return { payloads, older };
 }

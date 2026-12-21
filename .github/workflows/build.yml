@@ -1,0 +1,37 @@
+# Checks every push to main and every pull request: main.js builds with Node.js and with Python, the two builds are the
+# same file, and every string of the interface exists in every language.
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # v6.0.3 and later can check out repositories that use SHA-256 object names, like this one
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build main.js with Node.js
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check the translations and that both build scripts agree
+        run: |
+          python build.py --check --out "$RUNNER_TEMP/main-python.js"
+          cmp main.js "$RUNNER_TEMP/main-python.js"

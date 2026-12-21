@@ -17,8 +17,7 @@
 .cit-cite.cit-missing,
 .cit-cite .cit-missing-key {
   color: var(--text-error);
-  text-decoration: underline wavy var(--text-error);
-  text-underline-offset: 3px;
+  border-bottom: 1px dashed var(--text-error);
 }
 .cit-cite .cit-pending { color: var(--text-faint); font-style: italic; }
 .cit-nobreak { white-space: nowrap; }
@@ -36,8 +35,15 @@
 }
 .callout[data-callout="bibliography"] .callout-content p {
   padding-left: 2em;
-  text-indent: -2em;
   margin: 0.35em 0;
+}
+/* Hanging indent for bibliography entries: an empty inline box with a negative margin pulls the first line 2em to
+   the left of the others. */
+.callout[data-callout="bibliography"] .callout-content p:not(:empty)::before,
+.cit-preview-bib:not(:empty)::before,
+.cit-bib-entry:not(:empty)::before {
+  content: "";
+  margin-left: -2em;
 }
 .callout[data-callout="bibliography"] .callout-content ol { margin: 0.3em 0; }
 
@@ -145,7 +151,7 @@
 }
 .cit-preview-label { font-size: var(--font-ui-smaller); color: var(--text-faint); margin-top: 4px; }
 .cit-preview-cite, .cit-preview-bib { font-family: var(--font-text); margin: 2px 0 4px; }
-.cit-preview-bib { padding-left: 2em; text-indent: -2em; }
+.cit-preview-bib { padding-left: 2em; }
 .cit-preview-miss { color: var(--text-error); font-size: var(--font-ui-small); margin-top: 4px; }
 .cit-bib-modal { width: min(760px, 95vw); }
 .cit-bib-preview {
@@ -153,7 +159,7 @@
   background: var(--background-secondary); border-radius: var(--radius-s);
   font-family: var(--font-text);
 }
-.cit-bib-entry { padding-left: 2em; text-indent: -2em; margin: 4px 0; }
+.cit-bib-entry { padding-left: 2em; margin: 4px 0; }
 .cit-csl-modal { width: min(900px, 96vw); }
 .cit-csl-text { width: 100%; height: 40vh; font-family: var(--font-monospace); font-size: 12px; }
 

@@ -1,5 +1,6 @@
 /* Bibliography — citations and bibliographies for Obsidian, from a local library of PDFs, Word files, web pages
- * and notes. Plain JavaScript: build.py joins the files of src/ (in alphabetical order) into main.js.
+ * and notes. Plain JavaScript: build.js (npm run build) or build.py joins the files of src/ (in alphabetical order)
+ * into main.js.
  *
  * - Citations in notes with the Pandoc syntax: [@key], [@key, p. 98], [@a; @b], @key [p. 5], [-@key].
  * - Any CSL style (the standard used by Zotero and Mendeley), rendered by citeproc-js: change the style and every
