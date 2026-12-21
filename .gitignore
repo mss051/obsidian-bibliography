@@ -1,0 +1,7 @@
+# Built by build.py and attached to each release
+/main.js
+# Created by Obsidian when the repo is used as a plugin folder during development
+/data.json
+/styles/
+# Python
+__pycache__/

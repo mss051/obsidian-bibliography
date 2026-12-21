@@ -1,0 +1,201 @@
+/* Bibliography — styles */
+
+/* citations in the text */
+.cit-cite {
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 0.1s;
+}
+.cit-cite:hover { background-color: var(--background-modifier-hover); }
+.cit-cite .cit-text { color: var(--text-normal); }
+.cit-cite .cit-note {
+  color: var(--text-accent);
+  font-weight: 600;
+  font-size: 0.75em;
+  margin-left: 1px;
+}
+.cit-cite.cit-missing,
+.cit-cite .cit-missing-key {
+  color: var(--text-error);
+  text-decoration: underline wavy var(--text-error);
+  text-underline-offset: 3px;
+}
+.cit-cite .cit-pending { color: var(--text-faint); font-style: italic; }
+.cit-nobreak { white-space: nowrap; }
+.cit-nobreak .cit-cite { white-space: normal; }
+.cit-raw { color: var(--text-accent); }
+.cit-raw-missing { color: var(--text-error); }
+.cit-raw-pending { color: var(--text-faint); }
+
+/* block at the bottom of a note */
+.cit-block-marker { font-size: 0.8em; opacity: 0.55; }
+.callout[data-callout="bibliography"] {
+  --callout-color: 120, 120, 135;
+  --callout-icon: lucide-library;
+  font-size: 0.92em;
+}
+.callout[data-callout="bibliography"] .callout-content p {
+  padding-left: 2em;
+  text-indent: -2em;
+  margin: 0.35em 0;
+}
+.callout[data-callout="bibliography"] .callout-content ol { margin: 0.3em 0; }
+
+/* Libraries panel */
+.workspace-leaf-content[data-type="bibliography-libraries"] .view-content { padding: 0; }
+.cit-lib { display: flex; flex-direction: column; }
+.cit-lib-head {
+  padding: 8px 10px 6px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.cit-lib-row { display: flex; align-items: center; gap: 4px; }
+.cit-lib-style { flex: 1 1 auto; min-width: 0; font-size: var(--font-ui-small); }
+.cit-lib-buttons { display: flex; gap: 2px; }
+.cit-lib-search input { width: 100%; }
+.cit-lib-body { flex: 1 1 auto; overflow-y: auto; padding: 4px 4px 12px; }
+.cit-lib-status {
+  padding: 4px 10px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+  border-top: 1px solid var(--background-modifier-border);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* rows of the tree: --cit-indent (set by the panel) gives the depth */
+.cit-lib-lib {
+  display: flex; align-items: center; gap: 4px;
+  padding: 3px 6px; padding-left: var(--cit-indent, 6px);
+  border-radius: var(--radius-s);
+  cursor: pointer; font-size: var(--font-ui-small); font-weight: 600;
+  color: var(--text-muted);
+}
+.cit-lib-lib:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.cit-lib-lib.is-drop { background: var(--background-modifier-active-hover); outline: 1px dashed var(--interactive-accent); }
+.cit-lib-section { margin-top: 4px; }
+.cit-lib-arrow, .cit-lib-icon, .cit-lib-item-icon { display: inline-flex; color: var(--text-faint); }
+.cit-lib-arrow svg, .cit-lib-icon svg, .cit-lib-item-icon svg { width: 14px; height: 14px; }
+.cit-lib-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cit-lib-count { font-weight: 400; font-size: var(--font-ui-smaller); color: var(--text-faint); }
+.cit-lib-item {
+  display: flex; align-items: flex-start; gap: 6px;
+  padding: 3px 6px; padding-left: var(--cit-indent, 6px);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.cit-lib-item:hover { background: var(--background-modifier-hover); }
+.cit-lib-item-icon { padding-top: 2px; }
+.cit-lib-item-text { flex: 1 1 auto; min-width: 0; }
+.cit-lib-item-label { font-size: var(--font-ui-small); color: var(--text-normal); }
+.cit-lib-item-title {
+  font-size: var(--font-ui-smaller); color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cit-lib-warn { color: var(--color-yellow); display: inline-flex; padding-top: 2px; }
+.cit-lib-warn svg { width: 14px; height: 14px; }
+.cit-lib-cite { opacity: 0; padding: 2px; }
+.cit-lib-item:hover .cit-lib-cite { opacity: 1; }
+.cit-lib-cite svg { width: 14px; height: 14px; }
+.cit-lib-missing .cit-lib-item-text { color: var(--text-error); font-size: var(--font-ui-small); }
+.cit-lib-subtitle { font-size: var(--font-ui-smaller); color: var(--text-faint); padding: 4px 8px; }
+.cit-empty {
+  color: var(--text-faint); font-size: var(--font-ui-smaller);
+  padding: 6px 10px; padding-left: var(--cit-indent, 10px);
+}
+.cit-icon-btn svg { width: 16px; height: 16px; }
+.is-mobile .cit-lib-cite { opacity: 1; }
+
+/* first start: welcome box at the top of the panel */
+.cit-welcome {
+  margin: 6px 4px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+.cit-welcome-title { font-weight: var(--font-semibold); color: var(--text-normal); margin-bottom: 4px; }
+.cit-welcome-text { font-size: var(--font-ui-small); color: var(--text-muted); margin-bottom: 10px; }
+.cit-welcome-buttons { display: flex; flex-direction: column; gap: 6px; }
+.cit-welcome-buttons button {
+  width: 100%; height: auto; min-height: var(--input-height);
+  padding: 6px 10px; white-space: normal; text-align: center; line-height: 1.3;
+}
+.cit-welcome-hint { font-size: var(--font-ui-smaller); color: var(--text-faint); margin-top: 10px; }
+
+/* completion after @ */
+.cit-sug-title { font-size: var(--font-ui-small); }
+.cit-sug-key { font-size: var(--font-ui-smaller); color: var(--text-faint); }
+
+/* dialogs */
+.cit-source-modal { width: min(720px, 95vw); }
+.cit-source-modal .setting-item { padding: 6px 0; }
+.cit-source-modal .cit-field, .cit-source-modal .cit-person-name { width: min(360px, 60vw); }
+.cit-person .setting-item-info { display: none; }
+.cit-person .setting-item-control { justify-content: flex-start; flex-wrap: wrap; }
+.cit-modal-h { margin: 14px 0 2px; font-size: var(--font-ui-medium); }
+.cit-modal-note {
+  background: var(--background-secondary); border-radius: var(--radius-s);
+  padding: 6px 10px; margin: 6px 0; font-size: var(--font-ui-small); color: var(--text-muted);
+}
+.cit-adv { margin-top: 10px; }
+.cit-adv summary { cursor: pointer; color: var(--text-muted); font-size: var(--font-ui-small); }
+.cit-preview {
+  margin-top: 12px; padding: 8px 12px;
+  border-left: 3px solid var(--interactive-accent);
+  background: var(--background-secondary); border-radius: var(--radius-s);
+}
+.cit-preview-label { font-size: var(--font-ui-smaller); color: var(--text-faint); margin-top: 4px; }
+.cit-preview-cite, .cit-preview-bib { font-family: var(--font-text); margin: 2px 0 4px; }
+.cit-preview-bib { padding-left: 2em; text-indent: -2em; }
+.cit-preview-miss { color: var(--text-error); font-size: var(--font-ui-small); margin-top: 4px; }
+.cit-bib-modal { width: min(760px, 95vw); }
+.cit-bib-preview {
+  max-height: 45vh; overflow-y: auto; padding: 8px 12px;
+  background: var(--background-secondary); border-radius: var(--radius-s);
+  font-family: var(--font-text);
+}
+.cit-bib-entry { padding-left: 2em; text-indent: -2em; margin: 4px 0; }
+.cit-csl-modal { width: min(900px, 96vw); }
+.cit-csl-text { width: 100%; height: 40vh; font-family: var(--font-monospace); font-size: 12px; }
+
+/* Word files */
+.cit-docx { background: var(--background-secondary); }
+.cit-docx-paper {
+  max-width: 760px; margin: 16px auto; padding: 32px 48px;
+  background: var(--background-primary); border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s); font-family: var(--font-text); line-height: 1.55;
+  user-select: text;
+}
+.cit-docx-paper p { margin: 0 0 0.6em; }
+.cit-docx-page {
+  text-align: center; font-size: var(--font-ui-smaller); color: var(--text-faint);
+  margin: 18px 0 10px; border-top: 1px dashed var(--background-modifier-border); padding-top: 4px;
+  user-select: none;
+}
+.cit-docx-pagemark { font-size: var(--font-ui-smaller); color: var(--text-faint); user-select: none; margin: 0 4px; }
+.cit-docx-li::before { content: "• "; color: var(--text-faint); }
+.cit-docx-table { border-collapse: collapse; margin: 8px 0; font-size: 0.92em; }
+.cit-docx-table td { border: 1px solid var(--background-modifier-border); padding: 3px 6px; vertical-align: top; }
+.cit-docx-fnref { color: var(--text-accent); }
+.cit-docx-footnotes { border-top: 1px solid var(--background-modifier-border); margin-top: 24px; font-size: 0.9em; }
+.cit-docx-note { max-width: 760px; margin: 10px auto 0; font-size: var(--font-ui-smaller); color: var(--text-faint); text-align: center; }
+
+/* settings */
+.cit-settings textarea { width: 100%; min-height: 80px; }
+
+/* Word viewer: formatting read from the .docx file */
+.cit-docx-smallcaps { font-variant: small-caps; }
+.cit-docx-center { text-align: center; }
+.cit-docx-right { text-align: right; }
+.cit-docx-justify { text-align: justify; }
+
+/* Text fields that take the whole width of a dialog */
+.cit-input-wide { width: 100%; }
+
+/* Formatting inside rendered citations and bibliography entries */
+.cit-smallcaps { font-variant: small-caps; }
+.cit-upright { font-style: normal; }
+.cit-italic { font-style: italic; }
+.cit-bold { font-weight: bold; }
+
+/* Lists of folders in the settings: wide enough for a path on one line */
+.cit-folder-list { min-width: 18em; min-height: 4.5em; }
