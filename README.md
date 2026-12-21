@@ -65,8 +65,8 @@ so they sync with the rest of the vault. Copies made by sync conflicts are merge
 - **From a PDF or Word file open in another app:** the passage is looked up in the text of the documents in your source
   folders, so the citation and the page are found anyway.
 - **From a website:** on Windows the browser puts the page address on the clipboard together with the text; the plugin reads
-  the page's metadata (title, author, date, site) and adds it as a source with today's date as *accessed*. Pages opened in
-  Obsidian's Web viewer work on every desktop system.
+  the page's metadata (title, author, date, site) and adds it as a source with today's date as *accessed*. On macOS and
+  Linux the clipboard does not carry the address: open the page in Obsidian's Web viewer and use *Cite this* instead.
 - Short text (a name, a number) is pasted as usual; long passages become block quotations. Chat assistants, translators and
   email sites are ignored. **Ctrl+Shift+V** (⌘⇧V) pastes without citation.
 
