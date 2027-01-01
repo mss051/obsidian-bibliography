@@ -144,6 +144,10 @@ gh attestation verify main.js --repo mss051/obsidian-bibliography
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the plugin.
 
+## Support
+
+Bibliography is free and open source. If you find it useful, you can [buy me a coffee on PayPal](https://paypal.me/massimosabba).
+
 ## License
 
 [AGPL-3.0-or-later](LICENSE). The plugin bundles [citeproc-js](https://github.com/Juris-M/citeproc-js) by Frank Bennett

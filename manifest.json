@@ -6,5 +6,6 @@
 	"description": "Cite PDFs, Word files and web pages from a local library in any CSL style, with footnotes, bibliographies, smart paste and copy to Word.",
 	"author": "Massimo Sabba",
 	"authorUrl": "https://github.com/mss051",
+	"fundingUrl": "https://paypal.me/massimosabba",
 	"isDesktopOnly": true
 }
