@@ -1,6 +1,6 @@
 {
   "name": "obsidian-bibliography",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Cite PDFs, Word files and web pages from a local library in any CSL style, with footnotes, bibliographies, smart paste and copy to Word.",
   "private": true,
   "license": "AGPL-3.0-or-later",
